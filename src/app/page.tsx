@@ -1,66 +1,99 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import ProductGrid from './components/ProductGrid';
+import Filters from './components/Filters';
+import './styles/product-grid.css';
 
-export default function Home() {
+export default async function HomePage() {
+  // Server-side data fetching for SSR
+  const products = await getProducts();
+  
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      {/* Hero Section */}
+      <section className="hero-section">
+        <h1 className="hero-title">DISCOVER OUR PRODUCTS</h1>
+        <p className="hero-description">
+          Lorem ipsum dolor sit amet consectetur. Amet est posuere rhoncus scelerisque. 
+          Dolor integer scelerisque nibh amet mi ut elementum dolor.
+        </p>
+        
+        <div className="products-header">
+          <span className="products-count">3425 ITEMS</span>
+          <div className="products-controls">
+            <button className="filter-toggle-btn">HIDE FILTER</button>
+            <select className="sort-select">
+              <option>RECOMMENDED</option>
+              <option>NEWEST FIRST</option>
+              <option>POPULAR</option>
+              <option>PRICE: HIGH TO LOW</option>
+              <option>PRICE: LOW TO HIGH</option>
+            </select>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Main Content */}
+      <div className="main-layout">
+        {/* Filters Sidebar */}
+        <Filters />
+
+        {/* Products Grid */}
+        <div style={{ flex: 1 }}>
+          <ProductGrid initialProducts={products} />
+          
+          {/* Product Badges */}
+          <div className="product-badges">
+            <span className="badge badge-customizable">CUSTOMIZABLE</span>
+            <span className="badge badge-new">NEW PRODUCT</span>
+          </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
+}
+
+async function getProducts() {
+  try {
+    const res = await fetch('https://fakestoreapi.com/products', {
+      next: { revalidate: 3600 } // ISR: Revalidate every hour
+    });
+    
+    if (!res.ok) throw new Error('Failed to fetch products');
+    
+    const data = await res.json();
+    
+    return data.map((product: any, index: number) => ({
+      id: product.id,
+      title: product.title,
+      price: product.price.toFixed(2),
+      category: product.category,
+      description: product.description,
+      image: product.image, // Using API images directly
+      rating: product.rating
+    }));
+    
+  } catch (error) {
+    console.error('Error fetching products:', error);
+    
+    // Fallback: Return empty array or minimal data
+    // DON'T create local images - just handle gracefully
+    return [
+      {
+        id: 1,
+        title: "Fallback Product 1",
+        price: "49.99",
+        category: "clothing",
+        description: "Premium handcrafted item from our collection.",
+        image: "https://via.placeholder.com/300x300?text=Product+1"
+      },
+      {
+        id: 2,
+        title: "Fallback Product 2",
+        price: "79.99",
+        category: "jewelery",
+        description: "Artisanal crafted jewelry piece.",
+        image: "https://via.placeholder.com/300x300?text=Product+2"
+      },
+      
+    ];
+  }
 }
